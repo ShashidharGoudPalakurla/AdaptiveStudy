@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdaptiveStudy | Main App</title>
+  <meta name="description" content="AdaptiveStudy main app for subject intake, adaptive quizzes, lesson plans, guided prep, and final assessment." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-noise"></div>
+  <div class="page-glow glow-1"></div>
+  <div class="page-glow glow-2"></div>
+  <div class="page-glow glow-3"></div>
+
+  <main class="app-shell">
+    <aside class="sidebar panel">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <p class="brand-name">AdaptiveStudy</p>
+          <p class="brand-tag">main learning engine</p>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <span class="eyebrow">current mission</span>
+        <strong id="missionSummary">Pick a subject to begin.</strong>
+        <p id="missionDetails">You will first set the subject and reason, then take a diagnostic quiz.</p>
+      </div>
+
+      <div class="progress-card">
+        <div>
+          <span class="muted">score</span>
+          <strong id="scoreLabel">0 / 10</strong>
+        </div>
+        <div>
+          <span class="muted">chat turns</span>
+          <strong id="chatTurnsLabel">0 / 3</strong>
+        </div>
+      </div>
+
+      <div class="mini-nav">
+        <button class="mini-link" data-jump="history">History</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="mini-link sidebar-logout" id="logoutBtn">Log out</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <section class="hero panel reveal" id="intake">
+        <div>
+          <span class="eyebrow">start here</span>
+          <h1>Tell AdaptiveStudy what you want to learn.</h1>
+          <p class="lede">Choose a subject, explain why you want to study it, and the app will build a path: diagnostic quiz, lesson plan, topic quizzes, prep chat, and the final grand test.</p>
+        </div>
+
+        <form id="subjectForm" class="intake-form">
+          <label>
+            <span>Subject</span>
+            <input id="subjectInput" name="subject" list="subjectSuggestions" placeholder="NLP, ML, DL, Statistics..." required />
+            <datalist id="subjectSuggestions">
+              <option value="NLP"></option>
+              <option value="Machine Learning"></option>
+              <option value="Deep Learning"></option>
+              <option value="Statistics"></option>
+              <option value="Data Science"></option>
+              <option value="Python"></option>
+              <option value="AI Foundations"></option>
+            </datalist>
+          </label>
+
+          <label>
+            <span>Reason</span>
+            <select id="reasonInput" name="reason" required>
+              <option value="">Select a reason</option>
+              <option value="Exam prep">Exam prep</option>
+              <option value="Project work">Project work</option>
+              <option value="General knowledge">General knowledge</option>
+              <option value="Skill development">Skill development</option>
+              <option value="Interview prep">Interview prep</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Context note</span>
+            <textarea id="noteInput" name="note" rows="3" placeholder="Anything specific you want AdaptiveStudy to optimize for?"></textarea>
+          </label>
+
+          <button class="button button-primary" type="submit">Generate diagnostic quiz</button>
+        </form>
+      </section>
+
+      <section class="panel stage reveal hidden" id="diagnosticStage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">diagnostic quiz</span>
+            <h2>10 questions to map your starting point.</h2>
+          </div>
+          <div class="pill" id="diagnosticHint">Adaptive question 1 of 10</div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-meta">
+            <span id="quizTopicBadge">Subject</span>
+            <span id="quizProgress">1 / 10</span>
+          </div>
+          <h3 id="questionPrompt">Question prompt</h3>
+          <div id="answerOptions" class="answer-grid"></div>
+          <div class="quiz-footer">
+            <button id="skipBtn" class="button button-ghost" type="button">Skip</button>
+            <button id="submitAnswerBtn" class="button button-primary" type="button">Submit answer</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel stage reveal hidden" id="lessonStage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">generated lesson plan</span>
+            <h2>Your path is now ready.</h2>
+          </div>
+          <div class="pill success" id="planConfidence">Confidence tuned</div>
+        </div>
+        <div id="lessonSummary" class="summary-card"></div>
+        <div id="lessonPlan" class="topic-grid"></div>
+        <div class="quiz-footer">
+          <button id="lessonNextBtn" class="button button-primary" type="button">Next: Start AI prep</button>
+        </div>
+      </section>
+
+      <section class="panel stage reveal hidden" id="prepStage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">AI prep coach</span>
+            <h2>Groq-powered prep, with a local fallback if needed.</h2>
+          </div>
+          <div class="pill" id="prepPrompt">2-3 exchanges before testing</div>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-panel">
+            <div id="chatLog" class="chat-log"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" type="text" placeholder="Ask for more prep, examples, or clarifications..." />
+              <button class="button button-primary" type="submit">Send</button>
+            </form>
+          </div>
+          <div class="chat-actions">
+            <button id="prepMoreBtn" class="button button-ghost" type="button">Prep more</button>
+            <button id="takeTestBtn" class="button button-primary" type="button">Take test</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel stage reveal hidden" id="topicStage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">topic evaluation</span>
+            <h2 id="topicTitle">Topic quiz</h2>
+          </div>
+          <div class="pill" id="topicProgressLabel">0 / 6</div>
+        </div>
+        <div class="quiz-card">
+          <h3 id="topicQuestionPrompt">Topic prompt</h3>
+          <div id="topicAnswerOptions" class="answer-grid"></div>
+          <div class="quiz-footer">
+            <button id="topicSubmitBtn" class="button button-primary" type="button">Submit topic answer</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel stage reveal hidden" id="grandStage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">grand test</span>
+            <h2>25 questions across the full plan.</h2>
+          </div>
+          <div class="pill warn" id="grandProgressLabel">0 / 25</div>
+        </div>
+        <div class="quiz-card">
+          <h3 id="grandQuestionPrompt">Grand test prompt</h3>
+          <div id="grandAnswerOptions" class="answer-grid"></div>
+          <div class="quiz-footer">
+            <button id="grandSubmitBtn" class="button button-primary" type="button">Submit grand test answer</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel stage reveal hidden" id="completionStage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">AI mentor evaluation</span>
+            <h2 id="completionTitle">Completed</h2>
+          </div>
+          <div class="pill success">Path resolved</div>
+        </div>
+        <div id="completionSummary" class="summary-card"></div>
+        <div id="nextSteps" class="recommendation-grid"></div>
+      </section>
+
+      <section class="panel stage reveal hidden" id="historyStage">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">history</span>
+            <h2>Tests, quizzes, and evaluations.</h2>
+          </div>
+          <div class="pill" id="historyCount">0 sessions</div>
+        </div>
+        <div id="historyList" class="topic-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

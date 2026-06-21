@@ -1,0 +1,9 @@
+{
+  "name": "adaptivestudy",
+  "private": true,
+  "description": "AdaptiveStudy — static frontend dev server (API runs separately on port 8001)",
+  "scripts": {
+    "dev": "python -m http.server 8000",
+    "serve": "python -m http.server 8000"
+  }
+}
